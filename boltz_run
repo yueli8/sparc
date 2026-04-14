@@ -1,0 +1,41 @@
+# Boltz wants a fasta file named as **complex.fasta**
+# complex.fasta needs the following internal format:
+# >CHAIN_ID|ENTITY_TYPE|MSA_PATH
+# SEQUENCE
+# where chain_id is A, B, ...
+# where entity_type is dna, protein, ligand
+# where msa is empty for our purpose unless have msa file, then use path to the msa file
+
+# example
+# >A|protein|empty
+# QVQLS
+# >B|ligand|empty
+# TVB
+
+# The following runs code the docker container in the folder ~/macropep/, leaving the work files and results in this directory.
+# The results are inside /boltz_result
+# Need to manually remove the output folder : sudo rm -rf ~/macropep/bcma/boltz_result
+# If old output folder exists and new run does not output to different folder as target, it will use cached output from the earlier run
+
+docker run --rm --gpus all \
+      --shm-size=16g \
+      -e PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
+      -v ~/macropep/sparc:/workdir \
+      -v ~/macropep/boltz_cache:/root/.boltz:ro \
+      -w /workdir \
+      macropep-boltz2:latest \
+      boltz predict /workdir/complex.fasta \
+          --out_dir /workdir/boltz_result \
+          --recycling_steps 1 \
+          --sampling_steps 25 \
+          --diffusion_samples 1 \
+          --num_workers 0 \
+          --output_format pdb
+
+
+
+# Remove this portion if not memory constrained:
+          --recycling_steps 1 \
+          --sampling_steps 25 \
+          --diffusion_samples 1 \
+          --num_workers 0 \

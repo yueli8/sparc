@@ -1,0 +1,47 @@
+pymol
+reinitialize
+cd /Users/yl/Documents/affinity/sparc/code_sparc01
+
+
+load sparc.pdbqt, sparc
+load output.pdbqt, ligand_poses
+ #只显示第1个构象（最优）
+set state, 1, ligand_poses
+
+# 受体：卡通+表面（灰色）
+show cartoon, sparc
+show surface, sparc
+color gray80, sparc
+set transparency, 0.3, sparc # 表面半透明
+
+# 配体：棍状（彩色）
+show sticks, ligand_poses
+color cyan, ligand_poses  # 主链青色
+color red, ligand_poses and elem O  # 氧红色
+color blue, ligand_poses and elem N  # 氮蓝色
+color purple, ligand_poses and elem S  # 硫黄色
+color yellow, ligand_poses and elem F  # F绿色
+
+# 背景白色
+bg_color white
+
+# 显示配体与受体之间的氢键（距离<3.2Å）
+distance hbonds, sparc, ligand_poses, 3.2
+color green, hbonds
+set dash_width, 2.0, hbonds
+set dash_gap, 0.3, hbonds
+
+# 选中配体周围5Å的残基
+select pocket, sparc within 5 of ligand_poses
+show sticks, pocket
+color orange, pocket
+
+# 1. 选中最优构象（Mode 1）
+select best_lig, ligand_poses and state 1
+
+# 2. 导出为单独PDB文件（推荐，兼容性最好）
+save best_ligand.pdb, best_lig
+
+# 3. 导出受体+最优配体复合物
+save complex_sparc_ligand.pdb, (sparc or best_lig)
+zoom ligand_poses

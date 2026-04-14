@@ -1,0 +1,68 @@
+>sp|P09486|SPRC_HUMAN SPARC OS=Homo sapiens OX=9606 GN=SPARC PE=1 SV=1_303aa
+MRAWIFFLLCLAGRALAAPQQEALPDETEVVEETVAEVTEVSVGANPVQVEVGEFDDGAE
+ETEEEVVAENPCQNHHCKHGKVCELDENNTPMCVCQDPTSCPAPIGEFEKVCSNDNKTFD
+SSCHFFATKCTLEGTKKGHKLHLDYIGPCKYIPPCLDSELTEFPLRMRDWLKNVLVTLYE
+RDEDNNLLTEKQKLRVKKIHENEKRLEAGDHPVELLARDFEKNYNMYIFPVHWQFGQLDQ
+HPIDGYLSHTELAPLRAPLIPMEHCTTRFFETCDLDNDKYIALDEWAGCFGIKQKDIDKD
+LVI
+
+
+https://prankweb.cz
+
+1.转换smiles到pdb
+
+python
+
+from rdkit import Chem
+from rdkit.Chem import AllChem
+
+# 在这里替换成你的 SMILES
+smiles = "O=C1C2=C(C(O)=C([C@@H](O[C@H]3C[C@H](NC([C@H](CC(C)C)NC([C@H](CC(N)=O)NC([C@H](C)NC([C@H](C)NC(CCCCCN4C(C=CC4=O)=O)=O)=O)=O)=O)=O)[C@H](O)[C@H](C)O3)C[C@](O)(C(CO)=O)C5)C5=C2O)C(C6=C(OC)C=CC=C61)=O"
+out_pdb = "legubicin01.pdb"
+
+# 生成结构
+mol = Chem.MolFromSmiles(smiles)
+mol = Chem.AddHs(mol)
+AllChem.EmbedMolecule(mol)
+AllChem.MMFFOptimizeMolecule(mol)
+
+# 保存
+Chem.MolToPDBFile(mol, out_pdb)
+print(f"已生成：{out_pdb}")
+
+
+2. https://prankweb.cz  输入pdb，右边用眼睛打开，看到坐标1. 5.4858,6.7131,0.1829  2.  8.1667,-2.2938,-4.8902
+先设置box大小为14.
+
+3.pdb chang to pdbqt
+处理蛋白（受体）(rdkit-env) li@li-ThinkStation-P3-Tower-Gen-2:~/sparc$ obabel sparc.pdb -O sparc.pdbqt -xh -r
+==============================
+*** Open Babel Warning  in PerceiveBondOrders
+  Failed to kekulize aromatic bonds in OBMol::PerceiveBondOrders (title is sparc.pdb)
+  -xh：保留氢 -r：标记为受体   上面failed 没有关系。
+
+处理小分子（配体）
+1 molecule converted
+(rdkit-env) li@li-ThinkStation-P3-Tower-Gen-2:~/sparc$ obabel -:"O=C1C2=C(C(O)=C([C@@H](O[C@H]3C[C@H](NC([C@H](CC(C)C)NC([C@H](CC(N)=O)NC([C@H](C)NC([C@H](C)NC(CCCCCN4C(C=CC4=O)=O)=O)=O)=O)=O)=O)[C@H](O)[C@H](C)O3)C[C@](O)(C(CO)=O)C5)C5=C2O)C(C6=C(OC)C=CC=C61)=O" -O ligand.pdbqt -h --gen3d --partialcharge gasteiger
+
+4.config.txt 
+receptor = sparc.pdbqt
+ligand   = legubicin.pdbqt
+
+center_x  = 5.4858
+center_y  = 6.7131
+center_z  = 0.1829
+
+size_x    = 14
+size_y    = 14
+size_z    = 14
+
+exhaustiveness = 48
+num_modes      = 9
+energy_range   = 3
+
+5. (rdkit-env) li@li-ThinkStation-P3-Tower-Gen-2:~/sparc$ vina --config config.txt --out output.pdbqt > vina_log.txt 2>&1
+
+ 
+
+ 
